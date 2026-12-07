@@ -23,7 +23,13 @@ Overlay terminal_page {
     GraphicsOffload graphics_offload {
       hexpand: true;
       vexpand: true;
-      enabled: enabled;
+      // Fork: offload stays off. Each offload subsurface gets a frame callback
+      // every frame that KWin may never answer; GTK drops them client side, so
+      // their object ids are never freed. Over hours that overflows KWin's
+      // per-client buffer when the subsurface is destroyed (tab close), or the
+      // ids reach gtk4-layer-shell's fake-proxy id 6942069 and Ghostty
+      // segfaults in its wl_proxy_destroy shim.
+      enabled: disabled;
 
       child: $GhosttyRenderSurface render_surface {
         realize => $render_surface_realize();
